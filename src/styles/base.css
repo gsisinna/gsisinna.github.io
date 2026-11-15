@@ -1087,6 +1087,18 @@ html.js .prose img:not(.is-loaded) {
   width: 100%;
 }
 
+/* Small diagrams side by side: <div class="diagram-grid"><figure>…</figure>…</div> */
+.prose .diagram-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 1.5rem 1.25rem;
+  margin: 2em 0;
+}
+
+.prose .diagram-grid figure {
+  margin: 0;
+}
+
 .prose figcaption {
   margin-top: 0.65rem;
   padding-left: 0.75rem;

@@ -119,6 +119,7 @@ Every post gets its own 1200×630 preview image at `/og/<slug>.png`, generated a
 | Topics | `src/pages/tags/` |
 | Markdown pipeline (sanitizer, syntax highlighting) | `astro.config.mjs` |
 | Social preview image and icons (`npm run assets`) | `scripts/generate-assets.mjs` |
+| CAGED post diagrams, tabs and tables (`npm run caged`, verified before writing) | `scripts/caged.mjs` |
 
 ## Security notes
 
