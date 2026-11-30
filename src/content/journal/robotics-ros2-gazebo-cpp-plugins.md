@@ -4,9 +4,9 @@ excerpt: "A practical look at ROS 2, Gazebo simulation, and small C++ plugins: h
 date: 2026-07-27
 tags: ["robotics", "ros 2", "gazebo", "cpp", "simulation"]
 readingTime: "11 min read"
-image: "https://raw.githubusercontent.com/gazebosim/gz-sim/main/examples/worlds/thumbnails/OpenRobotics.Panda%20joint%20control%20world.png"
-imageAlt: "Panda robot arm in Gazebo Sim with joint position controls"
-imagePosition: "30% center"
+image: "/images/covers/robotics-ros2-gazebo-cpp-plugins.svg"
+imageAlt: "A robot arm picking a box on a simulated ground plane, next to a list of ROS 2 topics and a Gazebo C++ plugin"
+imageFit: "art"
 draft: false
 ---
 
@@ -44,6 +44,11 @@ C++ plugins fill the gaps where the world needs behavior, not just geometry.
 ```
 
 That split matters.
+
+<figure>
+  <img src="/images/figures/ros2-gazebo-plugin-stack.svg" alt="Three columns: ROS 2 for planning, perception, coordination, diagnostics and lifecycle; C++ plugins for world-side events, custom sensors, fault injection and test hooks; Gazebo for physics, joints, sensors and repeatable worlds" loading="lazy" decoding="async" />
+  <figcaption>What lives where. Arrows are the interfaces (topics, services, <code>/clock</code>); everything else stays on its own side.</figcaption>
+</figure>
 
 ROS 2 is where I want the long-lived application logic: planning, perception, task coordination, diagnostics, lifecycle management, and integration with the rest of the cell. Gazebo is where I want physics, sensors, contacts, joints, controllers, and repeatable worlds. Plugins are the escape hatch when a model file is not expressive enough.
 

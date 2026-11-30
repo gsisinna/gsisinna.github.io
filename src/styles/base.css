@@ -698,7 +698,8 @@ main:focus {
   height: 100%;
 }
 
-.post-row:hover .post-row-thumb .cover-cover img {
+.post-row:hover .post-row-thumb .cover-cover img,
+.post-row:hover .post-row-thumb .cover-art img {
   transform: scale(1.04);
 }
 
@@ -730,6 +731,16 @@ main:focus {
 .cover-contain img {
   object-fit: contain;
   padding: 6%;
+}
+
+/* Generated cover art (scripts/covers.mjs): always whole, on the art's own background,
+   so a different frame ratio letterboxes instead of cropping labels at the edges. */
+.cover-art {
+  background: #0b0d0f;
+}
+
+.cover-art img {
+  object-fit: contain;
 }
 
 /* Loading skeleton until site.ts marks the image as loaded (JS only, so no-JS still shows images) */

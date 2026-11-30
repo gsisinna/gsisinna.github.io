@@ -3,9 +3,9 @@ title: "The CAGED System for Electric Guitar: One Map for Chords, Scales and Sol
 excerpt: "A complete, practical guide to CAGED: five chord shapes that divide the neck into five positions, and how the same map gives you the major scale, the minor scale, pentatonics, blues, triads and arpeggios in every key."
 date: 2026-11-15
 tags: ["guitar", "music theory", "caged"]
-image: "/images/caged/c-chord-tones.svg"
-imageAlt: "The notes of a C major chord across the whole guitar neck, grouped into the five CAGED shapes"
-imageFit: "contain"
+image: "/images/covers/caged-system-electric-guitar.svg"
+imageAlt: "C major chord tones across the guitar neck, coloured by the five CAGED shapes"
+imageFit: "art"
 draft: false
 ---
 

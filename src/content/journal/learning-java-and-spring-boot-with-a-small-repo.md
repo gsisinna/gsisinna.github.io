@@ -4,9 +4,9 @@ excerpt: "I built a small Java + Spring Boot learning repo that starts with clas
 date: 2026-03-17
 tags: ["java", "spring boot", "backend", "learning", "gradle", "software architecture"]
 readingTime: "12 min read"
-image: "https://opengraph.githubassets.com/1/spring-projects/spring-boot"
-imageAlt: "Spring Boot GitHub repository card"
-imageFit: "contain"
+image: "/images/covers/learning-java-and-spring-boot-with-a-small-repo.svg"
+imageAlt: "Plain Java building blocks feeding into the Spring Boot layers: controller, service, repository and MongoDB"
+imageFit: "art"
 draft: false
 ---
 
@@ -263,6 +263,11 @@ That pattern does a few useful things:
 This also connects nicely back to basic Java constructors.
 
 Constructor injection is not some totally new framework trick. It is just the framework using ordinary Java constructors to provide dependencies.
+
+<figure>
+  <img src="/images/figures/spring-request-flow.svg" alt="Request flow from an HTTP client through Controller, Service and Repository to MongoDB, with the Spring container injecting each bean through constructors" loading="lazy" decoding="async" />
+  <figcaption>A request goes down the layers and the response comes back as a DTO. The container wires the layers together through their constructors.</figcaption>
+</figure>
 
 That is a good example of why language fundamentals matter so much.
 

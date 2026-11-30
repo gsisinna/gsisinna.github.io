@@ -54,7 +54,7 @@ Set `draft: false`, commit, and push.
 | `tags` | no | Lowercase, e.g. `["ros 2", "cpp"]`. Each tag gets its own page. |
 | `image` | no | Cover image URL or `/images/name.jpg` (files go in `public/images/`). 16:9 works best. |
 | `imageAlt` | no | Describes the cover for screen readers. Defaults to the title. |
-| `imageFit` | no | `cover` (default) crops to fill, for photos. `contain` shows the whole image on a light card, for diagrams, screenshots, logos, and transparent PNGs. |
+| `imageFit` | no | `cover` (default) crops to fill, for photos. `contain` shows the whole image on a light card, for diagrams, screenshots, logos, and transparent PNGs. `art` shows generated cover art whole on a dark background. |
 | `imagePosition` | no | Focal point when cropping, e.g. `left`, `30% center`. |
 | `readingTime` | no | Computed automatically; set only to override. |
 | `draft` | no | `true` hides the post outside `npm run dev`. |
@@ -119,6 +119,7 @@ Every post gets its own 1200×630 preview image at `/og/<slug>.png`, generated a
 | Topics | `src/pages/tags/` |
 | Markdown pipeline (sanitizer, syntax highlighting) | `astro.config.mjs` |
 | Social preview image and icons (`npm run assets`) | `scripts/generate-assets.mjs` |
+| Post cover art and in-post diagrams/charts (`npm run covers`) | `scripts/covers.mjs` |
 | CAGED post diagrams, tabs and tables (`npm run caged`, verified before writing) | `scripts/caged.mjs` |
 
 ## Security notes

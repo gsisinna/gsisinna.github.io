@@ -4,9 +4,9 @@ excerpt: "A practical performance pass on this Astro blog: baseline measurements
 date: 2026-02-25
 tags: ["performance", "astro", "frontend", "web vitals", "meta"]
 readingTime: "8 min read"
-image: "https://developer.chrome.com/static/docs/lighthouse/performance/performance-scoring/image/lighthouse-scoring-calcul-196f49058e387.png"
-imageAlt: "Lighthouse performance score calculator chart"
-imageFit: "contain"
+image: "/images/covers/improving-performance-of-this-astro-site.svg"
+imageAlt: "Bar chart: index.html shrank from 42.6 KB to 37.9 KB (-11%) and search/index.html from 17.6 KB to 7.8 KB (-56%)"
+imageFit: "art"
 draft: false
 ---
 
@@ -117,6 +117,11 @@ After the optimization pass:
 
 - `dist/index.html`: `42,634 B` -> `37,856 B` (about **-11%**)
 - `dist/search/index.html`: `17,601 B` -> `7,777 B` (about **-56%**)
+
+<figure>
+  <img src="/images/figures/perf-html-before-after.svg" alt="Horizontal bar chart: index.html went from 42.6 KB to 37.9 KB (-11%), search/index.html from 17.6 KB to 7.8 KB (-56%)" loading="lazy" decoding="async" />
+  <figcaption>Raw HTML size of the two heaviest pages before and after the pass. The search page lost more than half its weight once its script stopped being inlined.</figcaption>
+</figure>
 
 From the new `npm run perf` report (current local build):
 

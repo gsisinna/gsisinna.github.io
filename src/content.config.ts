@@ -20,8 +20,9 @@ const journal = defineCollection({
     // Describe the cover for screen readers; defaults to the post title.
     imageAlt: z.string().optional(),
     // "cover" fills the frame (photos); "contain" shows the whole image on a light card
-    // (diagrams, screenshots, transparent PNGs, social cards).
-    imageFit: z.enum(["cover", "contain"]).default("cover"),
+    // (diagrams, screenshots, transparent PNGs, social cards); "art" shows the whole image on the
+    // dark cover background, never cropped (generated covers from scripts/covers.mjs).
+    imageFit: z.enum(["cover", "contain", "art"]).default("cover"),
     // CSS object-position for "cover", e.g. "center", "left", "50% 30%".
     imagePosition: z.string().regex(/^[a-z0-9%. -]+$/i).default("center")
   })
@@ -56,7 +57,7 @@ const projects = defineCollection({
       .default({}),
     image: z.string().optional(),
     imageAlt: z.string().optional(),
-    imageFit: z.enum(["cover", "contain"]).default("cover"),
+    imageFit: z.enum(["cover", "contain", "art"]).default("cover"),
     imagePosition: z.string().regex(/^[a-z0-9%. -]+$/i).default("center"),
     draft: z.boolean().default(false)
   })

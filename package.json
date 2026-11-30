@@ -10,6 +10,7 @@
     "new": "node scripts/new-post.mjs",
     "assets": "node scripts/generate-assets.mjs",
     "caged": "node scripts/caged.mjs",
+    "covers": "node scripts/covers.mjs",
     "build": "astro build",
     "perf": "npm run build && node scripts/perf-report.mjs",
     "perf:report": "node scripts/perf-report.mjs",

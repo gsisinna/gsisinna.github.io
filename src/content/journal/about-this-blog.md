@@ -4,8 +4,9 @@ excerpt: "Why I made this site, what I plan to use it for, and why it looks like
 date: 2026-02-23
 tags: ["about", "blog", "notes"]
 readingTime: "4 min read"
-image: "https://upload.wikimedia.org/wikipedia/commons/7/7e/DEC_VT100_Terminal_%2816131954383%29.jpg"
-imageAlt: "A DEC VT100 computer terminal"
+image: "/images/covers/about-this-blog.svg"
+imageAlt: "A terminal window listing the notes folders on this blog"
+imageFit: "art"
 draft: false
 ---
 

@@ -4,9 +4,9 @@ excerpt: "A meta-post about the software architecture behind this blog: Astro co
 date: 2026-02-24
 tags: ["software architecture", "astro", "blog", "meta", "frontend", "seo"]
 readingTime: "10 min read"
-image: "https://opengraph.githubassets.com/1/withastro/astro"
-imageAlt: "Astro GitHub repository card"
-imageFit: "contain"
+image: "/images/covers/software-architecture-of-this-blog.svg"
+imageAlt: "Build pipeline of this blog: Markdown, content collections, pages, dist and GitHub Pages, with dist producing HTML, RSS, sitemap, OG images and search index"
+imageFit: "art"
 draft: false
 ---
 
@@ -69,26 +69,12 @@ At a high level, the blog is a static Astro app with a clear separation between:
 - **metadata/SEO** (shared layout + JSON-LD + custom routes)
 - **deployment** (GitHub Actions -> GitHub Pages)
 
-```text
-src/content/journal/*.md
-        |
-        v
-Astro content collection (schema validation)
-        |
-        v
-Page routes (/journal, /journal/[slug])
-        |
-        v
-BaseLayout (meta tags, canonical, OG, CSP, global styles)
-        |
-        v
-Static HTML in /dist
-        |
-        v
-GitHub Pages deploy (GitHub Actions)
-```
-
 This structure keeps the system predictable. Content stays content, while layout/SEO logic stays centralized.
+
+<figure>
+  <img src="/images/figures/blog-architecture-pipeline.svg" alt="Pipeline from Markdown files to content collections, pages with BaseLayout, the dist folder and GitHub Pages; dist produces HTML, rss.xml, sitemap, OG images and the search index" loading="lazy" decoding="async" />
+  <figcaption>One direction, five stages: Markdown goes in on the left, and every generated file (HTML, feeds, sitemap, share images, search index) comes out of <code>dist/</code>.</figcaption>
+</figure>
 
 ## Why Astro fits this project well
 
