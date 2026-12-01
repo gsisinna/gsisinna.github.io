@@ -27,6 +27,14 @@ export const getStaticPaths: GetStaticPaths = async () => {
       } satisfies OgOptions
     },
     {
+      params: { slug: "gallery" },
+      props: {
+        section: "gallery",
+        title: "Gallery",
+        subtitle: "Robots in the lab, cities, mountains and music: moments away from the keyboard."
+      } satisfies OgOptions
+    },
+    {
       params: { slug: "notes" },
       props: {
         section: "notes",

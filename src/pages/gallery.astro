@@ -1,0 +1,404 @@
+---
+import { getImage } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { gallery } from "../data/gallery";
+import { profile } from "../data/profile";
+
+const siteUrl = Astro.site?.toString() ?? "https://gsisinna.github.io";
+const pageUrl = new URL("/gallery/", siteUrl).toString();
+const description = `Photos by and of ${profile.name}: robots in the lab, cities, mountains and music.`;
+
+// Thumbnails get a responsive srcset; the lightbox loads one large version on demand.
+const items = await Promise.all(
+  gallery.map(async (item, index) => {
+    const thumb = await getImage({ src: item.image, widths: [400, 640, 960], format: "webp", quality: 78 });
+    const full = await getImage({
+      src: item.image,
+      width: Math.min(item.image.width, 1800),
+      format: "webp",
+      quality: 85
+    });
+    return { ...item, index, thumb, full };
+  })
+);
+
+const galleryJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ImageGallery",
+  name: `Gallery · ${profile.name}`,
+  url: pageUrl,
+  description,
+  image: items.map((item) => ({
+    "@type": "ImageObject",
+    contentUrl: new URL(item.full.src, siteUrl).toString(),
+    name: item.title,
+    caption: item.caption ?? item.title,
+    ...(item.place ? { contentLocation: item.place } : {})
+  }))
+};
+---
+
+<BaseLayout title={`Gallery · ${profile.name}`} description={description} jsonLd={galleryJsonLd} image="/og/gallery.png">
+  <header class="page-head fade-in">
+    <p class="kicker">ls ~/photos</p>
+    <h1>Gallery</h1>
+    <p class="lead">Moments away from the keyboard, and a few right next to it.</p>
+    <p class="meta-line"><span>{items.length} photos</span><span>Click a photo to view it full size</span></p>
+  </header>
+
+  <section class="section" aria-labelledby="gallery-title">
+    <h2 id="gallery-title" class="sr-only">Photos</h2>
+    <ul class="gallery-grid" data-reveal="stagger" role="list">
+      {items.map((item) => (
+        <li>
+          <figure class="gallery-item">
+            <button
+              type="button"
+              class="gallery-open"
+              data-gallery-open={item.index}
+              data-full={item.full.src}
+              data-full-width={item.full.attributes.width}
+              data-full-height={item.full.attributes.height}
+              aria-label={`View “${item.title}” full size`}
+            >
+              <img
+                src={item.thumb.src}
+                srcset={item.thumb.srcSet.attribute}
+                sizes="(min-width: 960px) 300px, (min-width: 640px) 45vw, 92vw"
+                width={item.thumb.attributes.width}
+                height={item.thumb.attributes.height}
+                alt={item.alt}
+                loading={item.index < 3 ? "eager" : "lazy"}
+                decoding="async"
+                style={item.position ? `object-position: ${item.position}` : undefined}
+              />
+              <span class="gallery-zoom" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="icon"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
+              </span>
+            </button>
+            <figcaption>
+              <h3 class="gallery-title">{item.title}</h3>
+              {item.caption && <p class="gallery-caption">{item.caption}</p>}
+              {(item.place || item.date) && (
+                <p class="gallery-meta">
+                  {item.place && <span>{item.place}</span>}
+                  {item.date && <span>{item.date}</span>}
+                </p>
+              )}
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <dialog class="lightbox" data-lightbox aria-label="Photo viewer">
+    <div class="lightbox-shell">
+      <div class="lightbox-bar">
+        <span class="lightbox-count" data-lightbox-count aria-live="polite"></span>
+        <button type="button" class="lightbox-btn" data-lightbox-close aria-label="Close (Esc)" title="Close (Esc)">
+          <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div class="lightbox-stage" data-lightbox-stage>
+        <button type="button" class="lightbox-btn lightbox-nav prev" data-lightbox-prev aria-label="Previous photo (←)" title="Previous (←)">
+          <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <img data-lightbox-img alt="" />
+        <button type="button" class="lightbox-btn lightbox-nav next" data-lightbox-next aria-label="Next photo (→)" title="Next (→)">
+          <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+      <div class="lightbox-caption" data-lightbox-caption></div>
+    </div>
+  </dialog>
+
+  <script src="../scripts/gallery-page.ts"></script>
+</BaseLayout>
+
+<style>
+  /* Grid keeps the reading order left to right, as listed in src/data/gallery.ts. */
+  .gallery-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    align-items: start;
+  }
+
+  .gallery-item {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+    transition: border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+  }
+
+  .gallery-item:hover,
+  .gallery-item:focus-within {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow);
+  }
+
+  .gallery-open {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: var(--surface-2);
+    cursor: zoom-in;
+    overflow: hidden;
+  }
+
+  .gallery-open:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .gallery-open img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform 500ms var(--ease-out), filter 300ms var(--ease-out);
+  }
+
+  .gallery-open:hover img,
+  .gallery-open:focus-visible img {
+    transform: scale(1.035);
+  }
+
+  .gallery-zoom {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+  }
+
+  .gallery-zoom .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .gallery-open:hover .gallery-zoom,
+  .gallery-open:focus-visible .gallery-zoom {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (hover: none) {
+    .gallery-zoom {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  figcaption {
+    display: grid;
+    gap: 0.4rem;
+    padding: 1rem 1.1rem 1.15rem;
+  }
+
+  .gallery-title {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.35;
+    color: var(--ink-strong);
+  }
+
+  .gallery-caption {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .gallery-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    margin: 0.2rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--faint);
+  }
+
+  .gallery-meta span + span::before {
+    content: "·";
+    margin-right: 0.9rem;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #f2f5f3;
+    background: rgba(6, 8, 9, 0.94);
+  }
+
+  .lightbox::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+  }
+
+  .lightbox[open] {
+    animation: lightbox-in 220ms var(--ease-out);
+  }
+
+  @keyframes lightbox-in {
+    from { opacity: 0; }
+  }
+
+  .lightbox-shell {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+  }
+
+  .lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+  }
+
+  .lightbox-count {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: rgba(242, 245, 243, 0.7);
+  }
+
+  .lightbox-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 4.5rem;
+    touch-action: pan-y;
+  }
+
+  .lightbox-stage img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.8);
+    transition: opacity 200ms var(--ease-out);
+  }
+
+  .lightbox-stage img.is-loading {
+    opacity: 0.35;
+  }
+
+  .lightbox-btn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    color: inherit;
+    background: rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    transition: background 150ms var(--ease-out), border-color 150ms var(--ease-out);
+  }
+
+  .lightbox-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  .lightbox-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .lightbox-btn .icon {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  .lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .lightbox-nav.prev { left: 1rem; }
+  .lightbox-nav.next { right: 1rem; }
+
+  .lightbox-caption {
+    display: grid;
+    gap: 0.35rem;
+    width: min(100%, 68ch);
+    margin: 0 auto;
+    padding: 1rem 1.25rem 1.5rem;
+    text-align: center;
+  }
+
+  .lightbox-caption :global(.gallery-title) {
+    color: #f2f5f3;
+    font-size: 1.05rem;
+  }
+
+  .lightbox-caption :global(.gallery-caption) {
+    color: rgba(242, 245, 243, 0.75);
+  }
+
+  .lightbox-caption :global(.gallery-meta) {
+    justify-content: center;
+    color: rgba(242, 245, 243, 0.5);
+  }
+
+  @media (max-width: 640px) {
+    .lightbox-stage {
+      padding: 0 0.5rem;
+    }
+
+    .lightbox-nav {
+      top: auto;
+      bottom: 0.5rem;
+      transform: none;
+      background: rgba(0, 0, 0, 0.55);
+    }
+
+    .lightbox-caption {
+      padding-top: 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gallery-open img,
+    .lightbox[open] {
+      transition: none;
+      animation: none;
+    }
+
+    .gallery-open:hover img {
+      transform: none;
+    }
+  }
+</style>

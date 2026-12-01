@@ -24,6 +24,7 @@ export const GET: APIRoute = async () => {
     { path: "/tags/", lastmod: siteLastMod },
     ...[...tagPosts].map(([slug, items]) => ({ path: `/tags/${slug}/`, lastmod: latest(items) })),
     { path: "/projects/" },
+    { path: "/gallery/" },
     { path: "/contact/" },
     { path: "/privacy/" },
     { path: "/terms/" }

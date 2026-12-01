@@ -234,6 +234,10 @@ header.site .container {
   color: var(--accent);
 }
 
+.brand-name {
+  font-weight: inherit;
+}
+
 nav.primary {
   display: flex;
   align-items: center;
@@ -1377,6 +1381,13 @@ html.js .prose img:not(.is-loaded) {
   footer.site .container {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* Four nav links plus search and theme don't fit next to the full name on small phones. */
+@media (max-width: 480px) {
+  .brand-name {
+    display: none;
   }
 }
 

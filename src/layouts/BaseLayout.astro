@@ -145,10 +145,11 @@ const csp = [
     <a href="#main-content" class="skip-link">Skip to content</a>
     <header class="site" transition:name="site-header" transition:animate="none">
       <div class="container">
-        <a class="brand" href="/" aria-label="gsisinna, home"><span>~/</span>gsisinna</a>
+        <a class="brand" href="/" aria-label="gsisinna, home"><span>~/</span><b class="brand-name">gsisinna</b></a>
         <nav class="primary" aria-label="Primary">
           <a href="/journal/" aria-current={pathName.startsWith("/journal") || pathName.startsWith("/tags") ? "page" : undefined}>notes</a>
           <a href="/projects/" aria-current={pathName.startsWith("/projects") ? "page" : undefined}>projects</a>
+          <a href="/gallery/" aria-current={pathName.startsWith("/gallery") ? "page" : undefined}>gallery</a>
           <a href="/contact/" aria-current={pathName.startsWith("/contact") ? "page" : undefined}>contact</a>
           <a
             href="/search/"
