@@ -6,15 +6,15 @@ import avatar from "../assets/avatar.jpg";
 export const profile = {
   name: "Gabriele Sisinna",
   handle: "gsisinna",
-  role: "Senior Robotics Software Engineer",
+  role: "Robotics Systems Architect",
   location: "Bologna, Italy",
-  headline: "I build robotics software that holds up outside the lab.",
+  headline: "I design robotic systems that hold up outside the lab.",
   intro:
-    "I work in C++ and Python on simulation, control, and system integration for autonomous and collaborative robots, with a strong focus on software architecture.",
+    "I shape how robots are built end to end: system architecture, interfaces between software and hardware, and the C++ and Python components, simulation and control behind autonomous and collaborative robots.",
   shortBio:
-    "Robotics software engineer in Bologna, working on C++, Python, simulation, control, and system integration.",
+    "Robotics systems architect in Bologna, working on system design, integration, C++, Python, simulation and control.",
   siteDescription:
-    "Gabriele Sisinna, robotics software engineer in Bologna. Notes on ROS 2, simulation, C++, Python, and software architecture for real robots.",
+    "Gabriele Sisinna, robotics systems architect in Bologna. Notes on system architecture, ROS 2, simulation, C++ and Python for real robots.",
   // Replace src/assets/avatar.jpg with a larger square photo (800px+) for sharper results.
   avatar,
   avatarAlt: "Gabriele Sisinna working on a humanoid robot",
