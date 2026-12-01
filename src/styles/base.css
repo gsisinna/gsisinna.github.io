@@ -1114,6 +1114,214 @@ html.js .prose img:not(.is-loaded) {
   margin: 0;
 }
 
+/* Interactive demos: <figure><div class="robot-demo demo-ik">…</div><figcaption>…</figure>
+   (src/scripts/robot-demos.ts) */
+.prose .robot-demo {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.prose .robot-demo > p {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.demo-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background:
+    radial-gradient(70% 60% at 45% 55%, var(--accent-dim), transparent 70%),
+    linear-gradient(var(--surface), var(--bg));
+  touch-action: pan-y;
+}
+
+.demo-ik .demo-stage,
+.demo-fk .demo-stage {
+  aspect-ratio: 16 / 10;
+}
+
+.demo-smoothing .demo-stage,
+.demo-physics .demo-stage {
+  aspect-ratio: 16 / 7;
+}
+
+.demo-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.demo-projection canvas,
+.demo-fk canvas {
+  cursor: grab;
+}
+
+/* `.prose pre` styles code blocks; the readout is a pre too, so undo that here. */
+.prose pre.demo-readout {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.85rem;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none !important;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.demo-hint {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.55rem;
+  margin: 0;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  pointer-events: none;
+}
+
+.demo-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 0.55rem 1.25rem;
+  padding: 0.9rem 1.1rem 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.demo-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.1rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.demo-slider input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.demo-slider output {
+  color: var(--ink-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-button {
+  justify-self: start;
+  align-self: center;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.demo-button:hover {
+  border-color: var(--accent);
+  color: var(--ink-strong);
+}
+
+.demo-button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.demo-motion .demo-stage {
+  aspect-ratio: 16 / 10;
+}
+
+/* Segmented picker: one pressed button at a time */
+.demo-segment {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  justify-self: start;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.demo-segment button {
+  padding: 0.45rem 0.8rem;
+  border: 0;
+  border-right: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.demo-segment button:last-child {
+  border-right: 0;
+}
+
+.demo-segment button:hover {
+  color: var(--ink-strong);
+}
+
+.demo-segment button[aria-pressed="true"] {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.demo-segment button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.demo-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.demo-button:focus-visible,
+.demo-slider input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .demo-stage,
+  .demo-ik .demo-stage,
+  .demo-fk .demo-stage {
+    aspect-ratio: 4 / 3;
+  }
+
+  .demo-motion .demo-stage {
+    aspect-ratio: 1 / 1;
+  }
+
+  .demo-smoothing .demo-stage,
+  .demo-physics .demo-stage {
+    aspect-ratio: 16 / 10;
+  }
+}
+
 .prose figcaption {
   margin-top: 0.65rem;
   padding-left: 0.75rem;

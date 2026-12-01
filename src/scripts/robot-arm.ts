@@ -1,4 +1,4 @@
-// Interactive hero scene: a minimal 6-axis robot arm doing pick and place, drawn in
+// Interactive hero scene (the math is exported for the demos in robot-demos.ts): a minimal 6-axis robot arm doing pick and place, drawn in
 // perspective on a 2D canvas (no 3D library).
 //
 // - Kinematics: yaw/shoulder/elbow position the wrist centre (analytic IK); a spherical wrist
@@ -9,29 +9,29 @@
 //   (on the floor or on top of a stack), click the floor to add a box. When idle the robot
 //   moves the tower between two spots on its own.
 
-type Vec3 = [number, number, number];
+export type Vec3 = [number, number, number];
 
-const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const mul = (a: Vec3, s: number): Vec3 => [a[0] * s, a[1] * s, a[2] * s];
-const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const len = (a: Vec3) => Math.hypot(a[0], a[1], a[2]);
-const norm = (a: Vec3): Vec3 => mul(a, 1 / (len(a) || 1));
+export const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+export const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+export const mul = (a: Vec3, s: number): Vec3 => [a[0] * s, a[1] * s, a[2] * s];
+export const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const len = (a: Vec3) => Math.hypot(a[0], a[1], a[2]);
+export const norm = (a: Vec3): Vec3 => mul(a, 1 / (len(a) || 1));
 const hdist = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[2] - b[2]);
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
-const UP: Vec3 = [0, 1, 0];
+export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+export const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+export const UP: Vec3 = [0, 1, 0];
 
 // Arm geometry (metres, roughly)
-const L0 = 0.55; // base column
-const L1 = 1.0; // upper arm
-const L2 = 0.85; // forearm
-const D5 = 0.12; // wrist to flange
-const D6 = 0.18; // gripper fingers
-const TOOL = D5 + D6;
-const REACH_MIN = 0.45;
-const REACH_MAX = 1.7;
+export const L0 = 0.55; // base column
+export const L1 = 1.0; // upper arm
+export const L2 = 0.85; // forearm
+export const D5 = 0.12; // wrist to flange
+export const D6 = 0.18; // gripper fingers
+export const TOOL = D5 + D6;
+export const REACH_MIN = 0.45;
+export const REACH_MAX = 1.7;
 
 // Boxes
 const S = 0.2;
@@ -48,9 +48,9 @@ const DIST = 5.2;
 const AZIMUTH = 2.2;
 const FLOOR_RADIUS = 1.9;
 
-type Joints = [number, number, number, number, number, number];
+export type Joints = [number, number, number, number, number, number];
 
-interface Pose {
+export interface Pose {
   base: Vec3;
   shoulder: Vec3;
   elbow: Vec3;
@@ -67,7 +67,7 @@ interface Pose {
 }
 
 /** Forward kinematics for the 6-axis arm. */
-function forward(q: Joints): Pose {
+export function forward(q: Joints): Pose {
   const [q1, q2, q3, q4, q5, q6] = q;
   const e: Vec3 = [Math.cos(q1), 0, Math.sin(q1)];
   const n = cross(e, UP);
@@ -101,7 +101,7 @@ function forward(q: Joints): Pose {
  * Inverse kinematics: tool tip at `tip`, tool axis pointing straight down, fingers along the
  * horizontal direction `psi`. Position from q1..q3 (wrist centre), orientation from q4..q6.
  */
-function inverse(tip: Vec3, psi: number): Joints {
+export function inverse(tip: Vec3, psi: number): Joints {
   const wristTarget: Vec3 = [tip[0], tip[1] + TOOL, tip[2]];
   const q1 = Math.atan2(wristTarget[2], wristTarget[0]);
   const r = Math.hypot(wristTarget[0], wristTarget[2]);
@@ -150,7 +150,7 @@ type Step =
   | { kind: "grip"; close: boolean; box?: Box }
   | { kind: "wait"; time: number };
 
-interface Palette {
+export interface Palette {
   accent: string;
   warm: string;
   ink: string;
@@ -160,7 +160,7 @@ interface Palette {
   surface: string;
 }
 
-function readPalette(el: Element): Palette {
+export function readPalette(el: Element): Palette {
   const css = getComputedStyle(el);
   const get = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
   return {

@@ -513,6 +513,82 @@ const robotArm = (ox, oy, s = 1) => {
   files.set("covers/caged-system-electric-guitar.svg", canvas(W, H, body, { label: "~/notes/caged", id: "caged", glow: C.warm, glowY: 0.55 }));
 }
 
+/* ------------------------------------------------------------------ how-the-home-page-robot-works */
+
+{
+  // The hero scene as a technical drawing: perspective floor, line-art arm with joint rings,
+  // a small box tower, and the joint readout.
+  let body = "";
+  const horizon = 430;
+  const vx = 760;
+  let grid = "";
+  for (let i = -16; i <= 16; i++) grid += `<line x1="${vx + i * 22}" y1="${horizon}" x2="${vx + i * 150}" y2="${H}" stroke="${C.accent}" stroke-width="1.5"/>`;
+  for (let k = 0; k < 10; k++) {
+    const yy = horizon + Math.pow(k / 9, 1.8) * (H - horizon);
+    grid += `<line x1="0" y1="${yy}" x2="${W}" y2="${yy}" stroke="${C.accent}" stroke-width="1.5"/>`;
+  }
+  body += `<g opacity="0.13">${grid}</g>`;
+
+  const ring = (cx, cy, rx, ry, rot = 0, color = C.accent, sw = 5, op = 0.9) =>
+    `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})" fill="none" stroke="${color}" stroke-width="${sw}" opacity="${op}"/>`;
+  const link = (a, b, w, color) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const cube = (x, y, s) => {
+    // Simple oblique cube: front face plus top and side.
+    const d = s * 0.42;
+    let g = "";
+    g += `<path d="M${x} ${y} h${s} l${d} ${-d * 0.6} v${-s} h${-s} l${-d} ${d * 0.6} z" fill="${C.surface}"/>`;
+    g += `<rect x="${x}" y="${y - s}" width="${s}" height="${s}" fill="${C.warm}" fill-opacity="0.1" stroke="${C.warm}" stroke-width="4" stroke-linejoin="round"/>`;
+    g += `<path d="M${x} ${y - s} l${d} ${-d * 0.6} h${s} l${-d} ${d * 0.6} z" fill="${C.warm}" fill-opacity="0.22" stroke="${C.warm}" stroke-width="4" stroke-linejoin="round"/>`;
+    g += `<path d="M${x + s} ${y} l${d} ${-d * 0.6} v${-s} l${-d} ${d * 0.6} z" fill="${C.warm}" fill-opacity="0.14" stroke="${C.warm}" stroke-width="4" stroke-linejoin="round"/>`;
+    return g;
+  };
+
+  // Base ring and shadow
+  const base = [620, 700];
+  body += `<ellipse cx="${base[0] + 40}" cy="${base[1] + 6}" rx="230" ry="34" fill="#000" opacity="0.35"/>`;
+  body += ring(base[0], base[1], 120, 30, 0, C.muted, 3, 0.8);
+  const shoulder = [620, 470];
+  const elbow = [820, 285];
+  const wrist = [1040, 380];
+  const flange = [1040, 430];
+  body += link(base, shoulder, 34, C.muted);
+  body += ring(620, 590, 80, 20, 0, C.accent, 4, 0.55); // q1
+  body += link(shoulder, elbow, 26, C.inkStrong);
+  body += link(elbow, wrist, 20, C.inkStrong);
+  body += link(wrist, flange, 14, C.inkStrong);
+  body += ring(shoulder[0], shoulder[1], 22, 52, 0, C.accent); // q2
+  body += ring(elbow[0], elbow[1], 18, 44, 0, C.accent); // q3
+  body += ring(930, 332, 18, 36, 64, C.accent, 4); // q4 along forearm
+  body += ring(wrist[0], wrist[1], 16, 34, 0, C.accent, 4); // q5
+  body += ring(flange[0], flange[1] + 4, 34, 10, 0, C.accent, 4); // q6
+  for (const [p, r, color] of [[shoulder, 10, C.inkStrong], [elbow, 9, C.inkStrong], [wrist, 8, C.accent]]) {
+    body += `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${C.bg}" stroke="${color}" stroke-width="4"/>`;
+  }
+  // Gripper holding a box
+  body += link([1004, 438], [1076, 438], 8, C.accent);
+  body += link([1004, 438], [1004, 490], 7, C.accent);
+  body += link([1076, 438], [1076, 490], 7, C.accent);
+  body += cube(1008, 540, 64);
+  // Target tower: three boxes, the next spot marked on the floor
+  body += cube(1180, 740, 80) + cube(1180, 660, 80) + cube(1180, 580, 80);
+  body += `<ellipse cx="${1240}" cy="${770}" rx="${76}" ry="${18}" fill="none" stroke="${C.muted}" stroke-width="3" stroke-dasharray="8 8" opacity="0.6"/>`;
+  // Dashed path the tool will follow: up, across, down
+  body += `<path d="M1040 540 V 470 H 1240 V 530" fill="none" stroke="${C.warm}" stroke-width="3" stroke-dasharray="10 10" opacity="0.7"/>`;
+
+  // Readout panel
+  body += box(150, 150, 400, 200, { fill: C.surface, stroke: C.lineStrong, r: 16, sw: 2 });
+  const rows = [
+    ["q1 +038.2°  q2 +041.7°", C.ink],
+    ["q3 −092.4°  q4 +003.1°", C.ink],
+    ["q5 −038.9°  q6 +021.6°", C.ink],
+    ["tcp +0.62 +0.48 +0.91", C.accent],
+    ["auto  grip closed", C.warm]
+  ];
+  rows.forEach(([t, fill], i) => (body += text(180, 198 + i * 34, t, { size: 24, fill })));
+
+  files.set("covers/how-the-home-page-robot-works.svg", canvas(W, H, body, { label: "~/notes/robot-arm.ts", id: "robotarm", glowX: 0.55, glowY: 0.5 }));
+}
+
 /* ------------------------------------------------------------------ write */
 
 mkdirSync(coverDir, { recursive: true });

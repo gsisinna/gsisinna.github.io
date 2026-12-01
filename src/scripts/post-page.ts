@@ -77,7 +77,7 @@ function initPostPage() {
   };
 
   // Code blocks: wrap each highlighted <pre> with a header (title, language, copy button).
-  for (const pre of document.querySelectorAll<HTMLPreElement>(".prose pre")) {
+  for (const pre of document.querySelectorAll<HTMLPreElement>(".prose pre:not(.demo-readout)")) {
     if (pre.parentElement?.classList.contains("code-block")) continue;
 
     const frame = document.createElement("div");
@@ -180,8 +180,20 @@ function initPostPage() {
   };
 }
 
+// Interactive demos (robot-demos.ts) load only on posts that contain one.
+let unmountDemos: (() => void) | null = null;
+async function mountDemos() {
+  if (!document.querySelector(".robot-demo")) return;
+  const { mountRobotDemos } = await import("./robot-demos");
+  unmountDemos?.();
+  unmountDemos = mountRobotDemos();
+}
+
 document.addEventListener("astro:page-load", initPostPage);
+document.addEventListener("astro:page-load", () => void mountDemos());
 document.addEventListener("astro:before-swap", () => {
   removeTocListener?.();
   removeTocListener = null;
+  unmountDemos?.();
+  unmountDemos = null;
 });
