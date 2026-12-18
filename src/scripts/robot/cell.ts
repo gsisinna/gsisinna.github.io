@@ -419,9 +419,10 @@ export function closestOnSegment(p: Vec3, a: Vec3, b: Vec3): Vec3 {
 
 /**
  * Push a box horizontally out of a capsule. The box is treated as its bounding cylinder
- * (radius H, height S), which is plenty for shoves.
+ * (radius H, height S), which is plenty for shoves. Returns true when they touched.
  */
-export function pushOut(box: Box, capsule: Capsule) {
+export function pushOut(box: Box, capsule: Capsule): boolean {
+  let touched = false;
   // Sample the box's vertical axis: bottom, middle and top.
   for (const dz of [-H, 0, H]) {
     const centre: Vec3 = [box.p[0], box.p[1], box.p[2] + dz];
@@ -438,5 +439,7 @@ export function pushOut(box: Box, capsule: Capsule) {
     box.p[1] += (dy / horizontal) * push;
     box.v[0] += (dx / horizontal) * push * 6;
     box.v[1] += (dy / horizontal) * push * 6;
+    touched = true;
   }
+  return touched;
 }

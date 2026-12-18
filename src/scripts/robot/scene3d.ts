@@ -3,68 +3,28 @@
 // canvas (robot-arm.ts) on screen until this scene has rendered its first frame.
 
 import {
-  ACESFilmicToneMapping,
   BoxGeometry,
   BufferGeometry,
-  CapsuleGeometry,
-  CircleGeometry,
-  Color,
-  CylinderGeometry,
-  DirectionalLight,
   EdgesGeometry,
   Float32BufferAttribute,
   Group,
-  HemisphereLight,
   Line,
   LineBasicMaterial,
   LineSegments,
-  Material,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
-  Object3D,
-  PCFShadowMap,
-  PMREMGenerator,
-  PerspectiveCamera,
   Plane,
-  Quaternion,
   Raycaster,
   RingGeometry,
-  Scene,
-  ShaderMaterial,
-  ShadowMaterial,
   Vector2,
-  Vector3,
-  WebGLRenderer
+  Vector3
 } from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { readPalette, type Palette } from "../robot-arm";
-import { Cell, FLOOR_RADIUS, H, S, type Box, type Capsule, type Hit } from "./cell";
-import { gripperLinkage, type Vec3 } from "./ur5e";
+import { Cell, FLOOR_RADIUS, H, S, type Box, type Hit } from "./cell";
+import { RobotModel, createStage, cssColor, disposeTree, loadRobot, type View } from "./viewer";
 
-// Camera: orbit angles around the workspace, which is framed to fit the stage.
-const AZIMUTH = -0.62;
-const ELEVATION = 0.5;
-const FOV = 30;
-const LOOK_AT = new Vector3(0.2, -0.04, 0.25);
-const FRAME_RADIUS = 0.6;
-
-const ARM_JOINTS = ["shoulder_pan_joint", "shoulder_lift_joint", "elbow_joint", "wrist_1_joint", "wrist_2_joint", "wrist_3_joint"];
-const ARM_LINKS = new Set(["shoulder_link", "upper_arm_link", "forearm_link", "wrist_1_link", "wrist_2_link", "wrist_3_link"]);
-
-interface JointBinding {
-  object: Object3D;
-  axis: Vector3;
-  rest: Quaternion;
-  restPosition: Vector3;
-  pivot?: Vector3;
-}
-
-type CollisionGeom =
-  | { type: "capsule" | "cylinder"; radius: number; from: Vec3; to: Vec3 }
-  | { type: "box"; pos: Vec3; quat: [number, number, number, number]; half: Vec3 };
+/** Orbit around the workspace, framed to fit the stage; the azimuth sways slowly. */
+const VIEW: View = { azimuth: -0.62, elevation: 0.5, lookAt: new Vector3(0.2, -0.04, 0.25), radius: 0.6 };
 
 export interface RobotScene3D {
   /** Resolves after the model loaded and the first frame is on screen. */
@@ -73,31 +33,12 @@ export interface RobotScene3D {
 }
 
 export interface Options {
-  modelUrl: string;
+  modelUrl?: string;
   /** The WebGL context was lost: the caller should fall back to the 2D scene. */
   onLost?: () => void;
 }
 
-const scratch = { a: new Vector3(), b: new Vector3(), q: new Quaternion() };
-
-/** Any CSS colour (hex, rgb(), named, ...) as a three.js colour, via the 2D canvas parser. */
-const cssColor = (() => {
-  const ctx = document.createElement("canvas").getContext("2d");
-  return (css: string, out = new Color()) => {
-    if (!ctx) return out.set("#888888");
-    ctx.fillStyle = "#888888";
-    ctx.fillStyle = css;
-    const value = String(ctx.fillStyle);
-    const rgb = value.match(/rgba?\(([^)]+)\)/);
-    if (rgb) {
-      const [r, g, b] = rgb[1].split(",").map((v) => parseFloat(v) / 255);
-      return out.setRGB(r, g, b, "srgb");
-    }
-    return out.setStyle(value, "srgb");
-  };
-})();
-
-export function mountRobotScene3D(root: HTMLElement, options: Options): RobotScene3D {
+export function mountRobotScene3D(root: HTMLElement, options: Options = {}): RobotScene3D {
   const canvas = document.createElement("canvas");
   canvas.className = "robot-gl";
   canvas.setAttribute("aria-hidden", "true");
@@ -107,82 +48,14 @@ export function mountRobotScene3D(root: HTMLElement, options: Options): RobotSce
   const toggle = root.querySelector<HTMLButtonElement>("[data-robot-collision]");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFShadowMap;
-
-  const scene = new Scene();
-  const pmrem = new PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = environment;
-  scene.environmentIntensity = 0.55;
-
-  const camera = new PerspectiveCamera(FOV, 1, 0.05, 20);
-  camera.up.set(0, 0, 1);
-
-  // ---- Lights -------------------------------------------------------------------------------
-  scene.add(new HemisphereLight(0xffffff, 0x404040, 0.6));
-  const sun = new DirectionalLight(0xffffff, 2.2);
-  sun.position.set(0.9, -0.6, 2.2);
-  sun.target.position.set(0.25, 0, 0);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -1;
-  sun.shadow.camera.right = 1;
-  sun.shadow.camera.top = 1;
-  sun.shadow.camera.bottom = -1;
-  sun.shadow.camera.near = 0.5;
-  sun.shadow.camera.far = 4;
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.01;
-  sun.shadow.radius = 4;
-  scene.add(sun, sun.target);
-
-  // ---- Floor: shadow catcher plus a grid that fades out with distance --------------------
-  const shadowFloor = new Mesh(new CircleGeometry(FLOOR_RADIUS + 0.3, 64), new ShadowMaterial({ opacity: 0.3 }));
-  shadowFloor.receiveShadow = true;
-  scene.add(shadowFloor);
-
-  const grid = new Mesh(
-    new CircleGeometry(FLOOR_RADIUS + 0.1, 64),
-    new ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      uniforms: { uColor: { value: new Color() }, uRadius: { value: FLOOR_RADIUS }, uOpacity: { value: 0.55 } },
-      vertexShader: /* glsl */ `
-        varying vec2 vXY;
-        void main() {
-          vec4 world = modelMatrix * vec4(position, 1.0);
-          vXY = world.xy;
-          gl_Position = projectionMatrix * viewMatrix * world;
-        }`,
-      fragmentShader: /* glsl */ `
-        uniform vec3 uColor;
-        uniform float uRadius;
-        uniform float uOpacity;
-        varying vec2 vXY;
-        float gridLine(vec2 p, float spacing) {
-          vec2 q = p / spacing;
-          vec2 d = abs(fract(q - 0.5) - 0.5) / fwidth(q);
-          return 1.0 - min(min(d.x, d.y), 1.0);
-        }
-        void main() {
-          float r = length(vXY) / uRadius;
-          float fade = clamp(1.0 - r * r, 0.0, 1.0);
-          float line = max(gridLine(vXY, 0.1) * 0.45, gridLine(vXY, 0.5));
-          gl_FragColor = vec4(uColor, line * fade * uOpacity);
-          #include <colorspace_fragment>
-        }`
-    })
-  );
-  grid.position.z = 0.0005;
-  scene.add(grid);
-
+  const stage = createStage(canvas, root, { floorRadius: FLOOR_RADIUS });
+  const { scene } = stage;
+  const props = new Group(); // everything this file adds, freed on destroy
+  scene.add(props);
   const cell = new Cell(undefined, !reduceMotion);
 
-  const flatRing = (inner: number, outer: number, material: Material) => {
+  // ---- Spots and hover marker ----------------------------------------------------------------
+  const flatRing = (inner: number, outer: number, material: MeshBasicMaterial) => {
     const ring = new Mesh(new RingGeometry(inner, outer, 64), material);
     ring.renderOrder = 1;
     return ring;
@@ -191,18 +64,15 @@ export function mountRobotScene3D(root: HTMLElement, options: Options): RobotSce
   for (const spot of cell.spots) {
     const ring = flatRing(H * 1.35, H * 1.35 + 0.003, spotMaterial);
     ring.position.set(spot[0], spot[1], 0.001);
-    scene.add(ring);
+    props.add(ring);
   }
-
-  // ---- Hover marker -------------------------------------------------------------------------
   const markerMaterial = new MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false });
   const marker = flatRing(0.026, 0.031, markerMaterial);
-  marker.visible = false;
   const leaderMaterial = new LineBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false });
   const leader = new Line(new BufferGeometry().setAttribute("position", new Float32BufferAttribute(new Float32Array(6), 3)), leaderMaterial);
   leader.frustumCulled = false;
-  leader.visible = false;
-  scene.add(marker, leader);
+  marker.visible = leader.visible = false;
+  props.add(marker, leader);
 
   // ---- Boxes -------------------------------------------------------------------------------
   const boxGeometry = new BoxGeometry(S, S, S);
@@ -210,174 +80,43 @@ export function mountRobotScene3D(root: HTMLElement, options: Options): RobotSce
   const boxMaterial = new MeshStandardMaterial({ roughness: 0.65, metalness: 0 });
   const boxEdgeMaterial = new LineBasicMaterial({ transparent: true, opacity: 0.55 });
   const boxMeshes: Mesh[] = [];
-  const boxGroup = new Group();
-  scene.add(boxGroup);
   const syncBoxes = () => {
     while (boxMeshes.length < cell.boxes.length) {
       const mesh = new Mesh(boxGeometry, boxMaterial);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
+      mesh.castShadow = mesh.receiveShadow = true;
       mesh.add(new LineSegments(boxEdges, boxEdgeMaterial));
       boxMeshes.push(mesh);
-      boxGroup.add(mesh);
+      props.add(mesh);
     }
     cell.boxes.forEach((b, i) => {
-      boxMeshes[i].position.set(b.p[0], b.p[1], b.p[2]);
+      boxMeshes[i].position.set(...b.p);
       boxMeshes[i].rotation.set(0, 0, b.yaw);
     });
   };
 
-  // ---- Robot -------------------------------------------------------------------------------
-  const joints = new Map<string, JointBinding>();
-  const robotMaterials: MeshStandardMaterial[] = [];
-  const armCapsules: { object: Object3D; from: Vector3; to: Vector3; radius: number }[] = [];
-  const collisionMaterial = new MeshBasicMaterial({ transparent: true, opacity: 0.35, depthWrite: false });
-  const collisionEdgeMaterial = new LineBasicMaterial({ transparent: true, opacity: 0.8 });
-  let showCollision = false;
-
-  const bindJoint = (object: Object3D) => {
-    const spec = object.userData.joint as { name: string; axis: Vec3; pos?: Vec3 } | undefined;
-    if (!spec) return;
-    joints.set(spec.name, {
-      object,
-      axis: new Vector3(...spec.axis).normalize(),
-      rest: object.quaternion.clone(),
-      restPosition: object.position.clone(),
-      pivot: spec.pos ? new Vector3(...spec.pos) : undefined
-    });
-  };
-
-  /** Rotate a body about its joint axis (through the joint pivot, when it has one). */
-  const setJoint = (name: string, angle: number) => {
-    const joint = joints.get(name);
-    if (!joint) return;
-    const turn = scratch.q.setFromAxisAngle(joint.axis, angle);
-    joint.object.quaternion.copy(joint.rest).multiply(turn);
-    if (joint.pivot) {
-      // position = rest + R_rest (pivot - R_joint pivot)
-      const offset = scratch.a.copy(joint.pivot).sub(scratch.b.copy(joint.pivot).applyQuaternion(turn)).applyQuaternion(joint.rest);
-      joint.object.position.copy(joint.restPosition).add(offset);
-    }
-  };
-
-  /** Collision geoms as translucent shapes in their body frame, for the collision view. */
-  const addCollisionShapes = (object: Object3D) => {
-    const geoms = object.userData.collision as CollisionGeom[] | undefined;
-    if (!geoms) return;
-    for (const geom of geoms) {
-      let mesh: Mesh;
-      if (geom.type === "box") {
-        mesh = new Mesh(new BoxGeometry(geom.half[0] * 2, geom.half[1] * 2, geom.half[2] * 2), collisionMaterial);
-        mesh.position.set(...geom.pos);
-        mesh.quaternion.set(...geom.quat);
-      } else {
-        const from = new Vector3(...geom.from);
-        const to = new Vector3(...geom.to);
-        const span = from.distanceTo(to);
-        mesh = new Mesh(
-          geom.type === "capsule" ? new CapsuleGeometry(geom.radius, span, 6, 16) : new CylinderGeometry(geom.radius, geom.radius, span, 20),
-          collisionMaterial
-        );
-        mesh.position.copy(from).add(to).multiplyScalar(0.5);
-        // three.js capsules and cylinders run along Y.
-        mesh.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), to.clone().sub(from).normalize());
-        if (ARM_LINKS.has(object.name)) armCapsules.push({ object, from, to, radius: geom.radius });
-      }
-      mesh.add(new LineSegments(new EdgesGeometry(mesh.geometry, 30), collisionEdgeMaterial));
-      mesh.userData.collisionShape = true;
-      mesh.visible = showCollision;
-      object.add(mesh);
-    }
-  };
-
-  const setCollisionView = (on: boolean) => {
-    showCollision = on;
-    for (const material of robotMaterials) {
-      material.transparent = on;
-      material.opacity = on ? 0.18 : 1;
-      material.depthWrite = !on;
-      material.needsUpdate = true;
-    }
-    robot?.traverse((o) => {
-      if (o.userData.collisionShape) o.visible = on;
-    });
-    toggle?.setAttribute("aria-pressed", String(on));
-    requestRender();
-  };
-
-  let robot: Object3D | null = null;
-
-  /** World-space capsules for the cell's box shoving. */
-  const worldCapsules = (): Capsule[] =>
-    armCapsules.map(({ object, from, to, radius }) => {
-      const a = scratch.a.copy(from).applyMatrix4(object.matrixWorld);
-      const b = scratch.b.copy(to).applyMatrix4(object.matrixWorld);
-      return { a: [a.x, a.y, a.z], b: [b.x, b.y, b.z], radius };
-    });
-
-  const poseRobot = () => {
-    cell.joints.forEach((q, i) => setJoint(ARM_JOINTS[i], q));
-    const linkage = gripperLinkage(cell.driver);
-    for (const side of ["left", "right"]) {
-      setJoint(`${side}_driver_joint`, linkage.driver);
-      setJoint(`${side}_coupler_joint`, linkage.coupler);
-      setJoint(`${side}_spring_link_joint`, linkage.spring);
-      setJoint(`${side}_follower_joint`, linkage.follower);
-    }
-    robot?.updateMatrixWorld(true);
-  };
-
   // ---- Palette ------------------------------------------------------------------------------
-  let palette: Palette = readPalette(root);
-  const applyPalette = () => {
-    palette = readPalette(root);
-    (grid.material as ShaderMaterial).uniforms.uColor.value = cssColor(palette.muted);
+  let robot: RobotModel | null = null;
+  /** Colours from the CSS palette; skipped when the theme has not changed, unless forced. */
+  const applyPalette = (force = false) => {
+    if (!stage.applyPalette() && !force) return;
+    const { palette } = stage;
     spotMaterial.color = cssColor(palette.muted);
     boxMaterial.color = cssColor(palette.warm);
     boxEdgeMaterial.color = cssColor(palette.warm).multiplyScalar(0.55);
-    collisionMaterial.color = cssColor(palette.accent);
-    collisionEdgeMaterial.color = cssColor(palette.accent);
     leaderMaterial.color = cssColor(palette.accent);
-  };
-  applyPalette();
-
-  // ---- Camera and size ----------------------------------------------------------------------
-  let width = 0;
-  let height = 0;
-  let azimuth = AZIMUTH;
-
-  const placeCamera = () => {
-    const aspect = width / Math.max(1, height);
-    camera.aspect = aspect;
-    const vertical = (FOV * Math.PI) / 180 / 2;
-    const horizontal = Math.atan(Math.tan(vertical) * aspect);
-    const distance = FRAME_RADIUS / Math.sin(Math.min(vertical, horizontal));
-    const dir = new Vector3(Math.cos(ELEVATION) * Math.cos(azimuth), Math.cos(ELEVATION) * Math.sin(azimuth), Math.sin(ELEVATION));
-    camera.position.copy(LOOK_AT).addScaledVector(dir, distance);
-    camera.lookAt(LOOK_AT);
-    camera.updateProjectionMatrix();
-  };
-
-  const resize = () => {
-    const rect = canvas.getBoundingClientRect();
-    width = rect.width;
-    height = rect.height;
-    if (width === 0 || height === 0) return;
-    renderer.setSize(width, height, false);
-    placeCamera();
-    requestRender();
+    robot?.setAccent(cssColor(palette.accent));
   };
 
   // ---- Readout ------------------------------------------------------------------------------
   let lastReadout = 0;
+  const deg = (a: number) => {
+    const d = (a * 180) / Math.PI;
+    return `${d >= 0 ? "+" : "-"}${Math.abs(d).toFixed(1).padStart(5, "0")}°`;
+  };
+  const num = (v: number) => `${v >= 0 ? "+" : "-"}${Math.abs(v).toFixed(3)}`;
   const updateReadout = (time: number) => {
     if (!readout || time - lastReadout < 120) return;
     lastReadout = time;
-    const deg = (a: number) => {
-      const d = (a * 180) / Math.PI;
-      return `${d >= 0 ? "+" : "-"}${Math.abs(d).toFixed(1).padStart(5, "0")}°`;
-    };
-    const num = (v: number) => `${v >= 0 ? "+" : "-"}${Math.abs(v).toFixed(3)}`;
     const [q1, q2, q3, q4, q5, q6] = cell.joints;
     const tcp = cell.tcp;
     readout.textContent =
@@ -389,25 +128,24 @@ export function mountRobotScene3D(root: HTMLElement, options: Options): RobotSce
 
   // ---- Drawing ------------------------------------------------------------------------------
   const drawFrame = (time: number) => {
-    poseRobot();
+    if (!robot) return;
+    robot.setArm(cell.joints);
+    robot.setGripper(cell.driver);
+    robot.object.updateMatrixWorld(true);
     syncBoxes();
     const hover = cell.hover;
-    if (hover && !cell.busy) {
-      marker.visible = true;
-      leader.visible = true;
+    marker.visible = leader.visible = Boolean(hover && !cell.busy);
+    if (hover && marker.visible) {
       marker.position.set(hover.point[0], hover.point[1], hover.point[2] + 0.002);
       marker.scale.setScalar(cell.held ? (H * 1.3) / 0.031 : 1);
-      markerMaterial.color = cssColor(hover.reachable ? palette.accent : palette.warm);
+      markerMaterial.color = cssColor(hover.reachable ? stage.palette.accent : stage.palette.warm);
       const tcp = cell.tcp;
       const positions = leader.geometry.getAttribute("position") as Float32BufferAttribute;
-      positions.setXYZ(0, hover.point[0], hover.point[1], hover.point[2]);
-      positions.setXYZ(1, tcp[0], tcp[1], tcp[2]);
+      positions.setXYZ(0, ...hover.point);
+      positions.setXYZ(1, ...tcp);
       positions.needsUpdate = true;
-    } else {
-      marker.visible = false;
-      leader.visible = false;
     }
-    renderer.render(scene, camera);
+    stage.render();
     updateReadout(time);
   };
 
@@ -415,7 +153,6 @@ export function mountRobotScene3D(root: HTMLElement, options: Options): RobotSce
   let frame = 0;
   let running = false;
   let visible = true;
-  let loaded = false;
   let destroyed = false;
   let lastTime = performance.now();
   let lastPalette = 0;
@@ -428,23 +165,22 @@ export function mountRobotScene3D(root: HTMLElement, options: Options): RobotSce
       lastPalette = time;
       applyPalette();
     }
-    azimuth = AZIMUTH + Math.sin(time / 11000) * 0.05;
-    placeCamera();
-    cell.obstacles = worldCapsules();
+    stage.setView({ ...VIEW, azimuth: VIEW.azimuth + Math.sin(time / 11000) * 0.05 });
+    if (robot) cell.obstacles = robot.worldCapsules();
     cell.update(time, dt);
     drawFrame(time);
     if (running) frame = requestAnimationFrame(step);
   };
 
   /** One frame on demand (reduced motion, or while paused). */
-  function requestRender() {
-    if (!loaded || running || destroyed) return;
+  const requestRender = () => {
+    if (!robot || running || destroyed) return;
     if (reduceMotion) cell.settle(performance.now());
     drawFrame(performance.now());
-  }
+  };
 
   const start = () => {
-    if (running || !loaded || reduceMotion || !visible || document.hidden || destroyed) return;
+    if (running || !robot || reduceMotion || !visible || document.hidden || destroyed) return;
     running = true;
     lastTime = performance.now();
     frame = requestAnimationFrame(step);
@@ -456,16 +192,23 @@ export function mountRobotScene3D(root: HTMLElement, options: Options): RobotSce
     frame = 0;
   };
 
+  const resize = () => {
+    const rect = canvas.getBoundingClientRect();
+    stage.resize(rect.width, rect.height);
+    requestRender();
+  };
+
   // ---- Input --------------------------------------------------------------------------------
   const raycaster = new Raycaster();
   const ndc = new Vector2();
   const floorPlane = new Plane(new Vector3(0, 0, 1), 0);
+  const floorHit = new Vector3();
 
   /** What is under the pointer: the nearest free box, otherwise the floor. */
   const pick = (event: PointerEvent): Hit => {
     const rect = canvas.getBoundingClientRect();
     ndc.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
-    raycaster.setFromCamera(ndc, camera);
+    raycaster.setFromCamera(ndc, stage.camera);
     const free = boxMeshes.filter((_, i) => cell.boxes[i] && !cell.boxes[i].held);
     const [first] = raycaster.intersectObjects(free, false);
     if (first) {
@@ -473,7 +216,7 @@ export function mountRobotScene3D(root: HTMLElement, options: Options): RobotSce
       // Report the box's top so hovering any face targets that stack.
       return { point: [box.p[0], box.p[1], box.p[2] + H], box };
     }
-    const point = raycaster.ray.intersectPlane(floorPlane, scratch.a) ?? scratch.a.set(0, 0, 0);
+    const point = raycaster.ray.intersectPlane(floorPlane, floorHit) ?? floorHit.set(0, 0, 0);
     return { point: [point.x, point.y, 0] };
   };
 
@@ -482,19 +225,27 @@ export function mountRobotScene3D(root: HTMLElement, options: Options): RobotSce
     cell.pointAt(pick(event), performance.now());
     requestRender();
   };
-
   const onPointerLeave = () => {
     cell.pointAt(null, performance.now());
     requestRender();
   };
-
   const onPointerDown = (event: PointerEvent) => {
     if (event.button !== 0) return;
     cell.click(pick(event), performance.now(), event.pointerType === "touch");
     requestRender();
   };
-
-  const onToggle = () => setCollisionView(!showCollision);
+  const onToggle = () => {
+    if (!robot) return;
+    const on = robot.mode !== "collision";
+    robot.setMode(on ? "collision" : "visual");
+    toggle?.setAttribute("aria-pressed", String(on));
+    requestRender();
+  };
+  const onContextLost = (event: Event) => {
+    event.preventDefault();
+    stop();
+    options.onLost?.();
+  };
 
   const visibility = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -503,12 +254,6 @@ export function mountRobotScene3D(root: HTMLElement, options: Options): RobotSce
   });
   const onVisibilityChange = () => (document.hidden ? stop() : start());
   const resizeObserver = new ResizeObserver(resize);
-
-  const onContextLost = (event: Event) => {
-    event.preventDefault();
-    stop();
-    options.onLost?.();
-  };
 
   canvas.addEventListener("pointermove", onPointerMove, { passive: true });
   canvas.addEventListener("pointerleave", onPointerLeave);
@@ -520,24 +265,12 @@ export function mountRobotScene3D(root: HTMLElement, options: Options): RobotSce
   visibility.observe(canvas);
 
   // ---- Load ---------------------------------------------------------------------------------
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const ready = loader.loadAsync(options.modelUrl).then((gltf) => {
+  const ready = loadRobot(options.modelUrl).then((template) => {
     if (destroyed) return;
-    robot = gltf.scene;
-    robot.traverse((object) => {
-      bindJoint(object);
-      addCollisionShapes(object);
-      if (object instanceof Mesh && !object.userData.collisionShape) {
-        object.castShadow = true;
-        object.receiveShadow = true;
-        const material = object.material as MeshStandardMaterial;
-        if (!robotMaterials.includes(material)) robotMaterials.push(material);
-      }
-    });
-    const missing = ARM_JOINTS.filter((name) => !joints.has(name));
-    if (missing.length) throw new Error(`robot model lacks joints: ${missing.join(", ")}`);
-    scene.add(robot);
-    loaded = true;
+    robot = new RobotModel(template);
+    scene.add(robot.object);
+    applyPalette(true);
+    stage.setView(VIEW);
     if (toggle) toggle.hidden = false;
     resize();
     if (reduceMotion) cell.settle(performance.now());
@@ -563,16 +296,9 @@ export function mountRobotScene3D(root: HTMLElement, options: Options): RobotSce
         toggle.setAttribute("aria-pressed", "false");
       }
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      scene.traverse((object) => {
-        if (object instanceof Mesh || object instanceof LineSegments || object instanceof Line) {
-          object.geometry.dispose();
-          const materials = Array.isArray(object.material) ? object.material : [object.material];
-          for (const material of materials) material.dispose();
-        }
-      });
-      environment.dispose();
-      pmrem.dispose();
-      renderer.dispose();
+      robot?.dispose();
+      disposeTree(props);
+      stage.dispose();
       canvas.remove();
     }
   };

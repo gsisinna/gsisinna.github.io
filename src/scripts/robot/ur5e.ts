@@ -286,3 +286,22 @@ export function driverForGap(gap: number): number {
   }
   return (lo + hi) / 2;
 }
+
+/**
+ * The right finger's linkage points in the gripper base frame (Y-Z plane, X = 0), for
+ * drawing: the two ground pivots, the coupler joint and the follower anchor that closes the
+ * loop, plus the centre of the pad face. The left finger mirrors Y.
+ */
+export function gripperPoints(driver: number) {
+  const { spring } = gripperLinkage(driver);
+  const anchor = followerOrigin(spring);
+  const pad = add2(anchor, PAD_OFFSET);
+  const toPoint = ([y, z]: P2): Vec3 => [0, y, z];
+  return {
+    driverPivot: toPoint(DRIVER_PIVOT),
+    couplerJoint: toPoint(couplerOrigin(clamp(driver, DRIVER_RANGE[0], DRIVER_RANGE[1]))),
+    anchor: toPoint(anchor),
+    springPivot: toPoint(SPRING_PIVOT),
+    padFace: toPoint([pad[0] + PAD_FACE_Y, pad[1] + PAD_HEIGHT / 2])
+  };
+}

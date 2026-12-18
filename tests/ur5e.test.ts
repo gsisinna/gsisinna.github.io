@@ -14,6 +14,7 @@ import {
   driverForGap,
   forward,
   gripperLinkage,
+  gripperPoints,
   inverse,
   type Joints,
   type Vec3
@@ -168,5 +169,17 @@ test("maxTcpHeight() is the reach boundary", () => {
     const top = maxTcpHeight(radius, TCP);
     assert.ok(canReach([radius, 0, top - 0.001], TCP), `below the limit at r=${radius}`);
     assert.ok(!canReach([radius, 0, top + 0.001], TCP), `above the limit at r=${radius}`);
+  }
+});
+
+test("gripperPoints() closes the four-bar at every driver angle", () => {
+  const rest = gripperPoints(0);
+  const couplerLength = Math.hypot(rest.anchor[1] - rest.couplerJoint[1], rest.anchor[2] - rest.couplerJoint[2]);
+  for (let d = 0; d <= 0.8; d += 0.05) {
+    const p = gripperPoints(d);
+    const l = Math.hypot(p.anchor[1] - p.couplerJoint[1], p.anchor[2] - p.couplerJoint[2]);
+    close(l, couplerLength, 1e-9, `coupler length at ${d.toFixed(2)}`);
+    // The pad face is where gripperLinkage() says the gap is.
+    close(p.padFace[1] * 2, gripperLinkage(d).gap, 1e-12, `gap at ${d.toFixed(2)}`);
   }
 });

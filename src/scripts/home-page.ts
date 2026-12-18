@@ -95,10 +95,7 @@ function setupRobot(root: HTMLElement) {
     if (cancelled || saveData || !supportsWebGL()) return;
     const { mountRobotScene3D } = await import("./robot/scene3d");
     if (cancelled) return;
-    const scene = mountRobotScene3D(root, {
-      modelUrl: `${import.meta.env.BASE_URL.replace(/\/$/, "")}/models/ur5e-2f85.glb`,
-      onLost: fallBackTo2d
-    });
+    const scene = mountRobotScene3D(root, { onLost: fallBackTo2d });
     destroy3d = scene.destroy;
     try {
       await scene.ready;

@@ -115,12 +115,12 @@ test("unreachable clicks are ignored for a mouse", () => {
 
 test("an arm capsule shoves a box out of the way", () => {
   const box: Box = { p: [0.4, 0, H], yaw: 0, v: [0, 0, 0], held: false };
-  pushOut(box, { a: [0.39, -0.2, 0.03], b: [0.39, 0.2, 0.03], radius: 0.04 });
+  assert.equal(pushOut(box, { a: [0.39, -0.2, 0.03], b: [0.39, 0.2, 0.03], radius: 0.04 }), true);
   assert.ok(box.p[0] > 0.39 + 0.04 + H - 1e-9, `pushed clear: ${box.p}`);
   assert.ok(box.v[0] > 0);
   // A capsule well above the box leaves it alone.
   const before = [...box.p];
-  pushOut(box, { a: [box.p[0], -0.2, 0.3], b: [box.p[0], 0.2, 0.3], radius: 0.04 });
+  assert.equal(pushOut(box, { a: [box.p[0], -0.2, 0.3], b: [box.p[0], 0.2, 0.3], radius: 0.04 }), false);
   assert.deepEqual(box.p, before);
 });
 

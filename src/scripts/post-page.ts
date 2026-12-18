@@ -180,13 +180,16 @@ function initPostPage() {
   };
 }
 
-// Interactive demos (robot-demos.ts) load only on posts that contain one.
-let unmountDemos: (() => void) | null = null;
+// Interactive demos load only on posts that contain one: 2D canvas figures (robot-demos.ts)
+// and three.js figures with the UR5e model (robot/demos3d.ts).
+let unmountDemos: Array<() => void> = [];
 async function mountDemos() {
-  if (!document.querySelector(".robot-demo")) return;
-  const { mountRobotDemos } = await import("./robot-demos");
-  unmountDemos?.();
-  unmountDemos = mountRobotDemos();
+  const has2d = document.querySelector(".robot-demo:not(.robot-demo3d)");
+  const has3d = document.querySelector(".robot-demo3d");
+  if (!has2d && !has3d) return;
+  const [demos2d, demos3d] = await Promise.all([has2d ? import("./robot-demos") : null, has3d ? import("./robot/demos3d") : null]);
+  for (const fn of unmountDemos) fn();
+  unmountDemos = [demos2d?.mountRobotDemos(), demos3d?.mountRobotDemos3D()].filter((fn): fn is () => void => Boolean(fn));
 }
 
 document.addEventListener("astro:page-load", initPostPage);
@@ -194,6 +197,6 @@ document.addEventListener("astro:page-load", () => void mountDemos());
 document.addEventListener("astro:before-swap", () => {
   removeTocListener?.();
   removeTocListener = null;
-  unmountDemos?.();
-  unmountDemos = null;
+  for (const fn of unmountDemos) fn();
+  unmountDemos = [];
 });

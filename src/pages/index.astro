@@ -17,7 +17,9 @@ import {
 
 const avatarForSchema = await getImage({ src: profile.avatar, width: 200, format: "jpg" });
 const projects = await getProjects();
-const featuredProjects = projects.filter((project) => project.data.featured).slice(0, 2);
+const featuredProjects = projects.filter((project) => project.data.featured).slice(0, 3);
+// Two columns: with an odd count, the first card gets a full-width row of its own.
+const wideFirst = featuredProjects.length % 2 === 1;
 
 // Chapters of the home page journey (side rail on wide screens).
 const chapters = [
@@ -195,12 +197,12 @@ auto    grip open    boxes 3  stack 3</pre>
         <div>
           <p class="kicker">ls ~/projects</p>
           <h2 id="projects-title">Selected projects</h2>
-          <p class="section-lead">Open-source work: real-time control in C++ and robot architectures in ROS.</p>
+          <p class="section-lead">Open-source work: a robot simulator in the browser, real-time control in C++, and robot architectures in ROS.</p>
         </div>
         <a href="/projects/" class="text-link">All {projects.length} projects →</a>
       </div>
       <div class="home-projects" data-reveal="stagger">
-        {featuredProjects.map((project) => <ProjectCard project={project} />)}
+        {featuredProjects.map((project, i) => <ProjectCard project={project} large={wideFirst && i === 0} />)}
       </div>
     </section>
   )}
@@ -732,6 +734,10 @@ auto    grip open    boxes 3  stack 3</pre>
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1rem;
+    }
+
+    .home-projects > :global(.project-card-large) {
+      grid-column: 1 / -1;
     }
 
     .focus-card .muted {
