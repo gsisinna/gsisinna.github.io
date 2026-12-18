@@ -11,6 +11,7 @@ npm run dev      # http://localhost:4321, drafts included
 npm run build    # production build in dist/, drafts excluded
 npm run preview  # serve the production build (strict CSP) locally
 npm run assets   # regenerate the social preview image and icons
+npm test         # robot kinematics and work-cell tests (tsx + node:test)
 ```
 
 Pushing to `main` deploys automatically (`.github/workflows/deploy.yml`).
@@ -121,11 +122,16 @@ Every post gets its own 1200×630 preview image at `/og/<slug>.png`, generated a
 | Social preview image and icons (`npm run assets`) | `scripts/generate-assets.mjs` |
 | Post cover art and in-post diagrams/charts (`npm run covers`) | `scripts/covers.mjs` |
 | CAGED post diagrams, tabs and tables (`npm run caged`, verified before writing) | `scripts/caged.mjs` |
+| Home robot, 3D: UR5e kinematics, work cell, three.js scene | `src/scripts/robot/`, `tests/` |
+| Home robot, 2D fallback and the demos in its post | `src/scripts/robot-arm.ts`, `src/scripts/robot-demos.ts` |
+| Home robot model (`npm run robot-model`: UR5e + Robotiq 2F-85 from MuJoCo Menagerie, BSD) | `scripts/robot-model.mjs` → `public/models/` |
 
 ## Security notes
 
 - Production pages ship a Content Security Policy that allows only bundled scripts plus one
   hashed inline script (theme + frame-busting) in `BaseLayout.astro`. Do not add inline
   `<script>` tags or `on*=` attributes; put code in `src/scripts/` instead.
+- `script-src` also has `'wasm-unsafe-eval'`, which lets the home robot's mesh decoder compile
+  WebAssembly. It does not allow `eval()`.
 - Markdown HTML is sanitized (no scripts, event handlers, or `style` attributes).
 - GitHub Pages cannot set HTTP headers, so `frame-ancestors` is emulated with a frame-busting check.

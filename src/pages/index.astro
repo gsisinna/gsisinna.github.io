@@ -146,14 +146,17 @@ const homeJsonLd = [
         </div>
       </div>
     </div>
-    <figure class="robot-scene" data-robot-scene aria-hidden="true">
-      <canvas></canvas>
+    <figure class="robot-scene" data-robot-scene>
+      <canvas aria-hidden="true"></canvas>
       <figcaption>
-        <pre class="robot-readout" data-robot-readout>q1 +000.0°  q2 +000.0°  q3 +000.0°
+        <button class="robot-toggle" type="button" data-robot-collision aria-pressed="false" aria-label="Show collision geometry" title="Show collision geometry" hidden>
+          collision
+        </button>
+        <pre class="robot-readout" data-robot-readout aria-hidden="true">q1 +000.0°  q2 +000.0°  q3 +000.0°
 q4 +000.0°  q5 +000.0°  q6 +000.0°
 tcp +0.00 +0.00 +0.00
 auto    grip open    boxes 3  stack 3</pre>
-        <p class="robot-hint">
+        <p class="robot-hint" aria-hidden="true">
           <span class="hint-pointer">click a box to pick · click to place or stack · click the floor to add</span>
           <span class="hint-touch">tap a box · tap to place · tap the floor to add</span>
         </p>
@@ -371,6 +374,57 @@ auto    grip open    boxes 3  stack 3</pre>
       width: 100%;
       height: 100%;
       cursor: crosshair;
+    }
+
+    /* three.js scene (src/scripts/robot/scene3d.ts): fades in over the 2D canvas once loaded.
+       Global because the canvas is created by script, without Astro's scoping attribute. */
+    .robot-scene :global(canvas.robot-gl) {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .robot-scene :global(canvas.robot-gl.is-ready) {
+      opacity: 1;
+    }
+
+    .robot-scene.is-3d canvas:not(.robot-gl) {
+      visibility: hidden;
+    }
+
+    .robot-toggle {
+      position: absolute;
+      top: 0.7rem;
+      right: 0.8rem;
+      z-index: 1;
+      padding: 0.2rem 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 80%, transparent);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      cursor: pointer;
+    }
+
+    .robot-toggle:hover,
+    .robot-toggle:focus-visible {
+      color: var(--ink-strong);
+      border-color: var(--line-strong);
+    }
+
+    .robot-toggle[aria-pressed="true"] {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .robot-toggle[hidden] {
+      display: none;
     }
 
     /* Operator-panel style readout, top left */

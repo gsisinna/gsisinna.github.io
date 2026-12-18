@@ -96,8 +96,12 @@ export default defineConfig({
   // Preload pages on hover so client-side navigations feel instant.
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   vite: {
-    // Never inline bundled scripts, so the CSP can forbid inline scripts.
-    build: { assetsInlineLimit: 0 }
+    build: {
+      // Never inline bundled scripts, so the CSP can forbid inline scripts.
+      assetsInlineLimit: 0,
+      // The hero's three.js chunk (~680 kB, ~175 kB gzipped) is loaded lazily, after first paint.
+      chunkSizeWarningLimit: 800
+    }
   },
   markdown: {
     // Highlighting runs after sanitizing (below) so token colors survive.

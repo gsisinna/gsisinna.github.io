@@ -68,7 +68,8 @@ if (window.top !== window.self) {
 const headScriptHash = `'sha256-${createHash("sha256").update(headScript).digest("base64")}'`;
 // Production allows only bundled scripts plus the hashed head script.
 // Dev keeps 'unsafe-inline' because Vite injects inline scripts for HMR.
-const scriptSrc = import.meta.env.PROD ? `'self' ${headScriptHash}` : "'self' 'unsafe-inline'";
+// 'wasm-unsafe-eval' lets the hero's mesh decoder compile WebAssembly (it does not allow eval).
+const scriptSrc = `${import.meta.env.PROD ? `'self' ${headScriptHash}` : "'self' 'unsafe-inline'"} 'wasm-unsafe-eval'`;
 const csp = [
   "default-src 'self'",
   "base-uri 'self'",

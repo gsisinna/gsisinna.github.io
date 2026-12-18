@@ -18,6 +18,15 @@ There is no game engine and no 3D library behind it. It is one TypeScript file,
 about 800 lines, drawing lines and circles on a plain 2D `<canvas>`. Every trick in it is something
 we use on real robots, just simplified.
 
+<aside class="callout callout-tip">
+  <p class="callout-title">Update: the hero is now a real UR5e</p>
+  <p>The home page now loads a three.js scene with a Universal Robots UR5e and a Robotiq 2F-85
+  gripper, built from the open ROS-Industrial descriptions (via MuJoCo Menagerie), with the UR's
+  closed-form IK, the gripper's four-bar linkage and the model's collision capsules shoving boxes
+  around. The 2D arm below still paints first and takes over when WebGL is not available, and
+  every demo in this post still runs it.</p>
+</aside>
+
 This post takes it apart in the order it was built. Each section has a **live demo** that runs the
 same functions as the hero, so you can poke at the idea before reading the code.
 

@@ -1,4 +1,5 @@
-// Home page journey: robot arm hero, chapter rail, and the scroll-lit experience timeline.
+// Home page journey: robot arm hero (2D canvas, upgraded to the three.js UR5e scene), chapter
+// rail, and the scroll-lit experience timeline.
 // Re-bound on every page load because the client-side router swaps pages without reloading.
 
 import { mountRobotScene } from "./robot-arm";
@@ -63,9 +64,70 @@ function setupJourney() {
   });
 }
 
+/** WebGL2 is what three.js needs; checked on a throwaway canvas. */
+function supportsWebGL() {
+  try {
+    return Boolean(document.createElement("canvas").getContext("webgl2"));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The hero starts with the 2D canvas, which paints immediately. Once the page is idle, the
+ * three.js scene with the UR5e model loads; it replaces the 2D one after its first frame,
+ * and hands back to it if the WebGL context is ever lost.
+ */
+function setupRobot(root: HTMLElement) {
+  let stop2d = mountRobotScene(root);
+  let destroy3d: (() => void) | null = null;
+  let cancelled = false;
+
+  const fallBackTo2d = () => {
+    destroy3d?.();
+    destroy3d = null;
+    root.classList.remove("is-3d");
+    stop2d = mountRobotScene(root);
+  };
+
+  const upgrade = async () => {
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (cancelled || saveData || !supportsWebGL()) return;
+    const { mountRobotScene3D } = await import("./robot/scene3d");
+    if (cancelled) return;
+    const scene = mountRobotScene3D(root, {
+      modelUrl: `${import.meta.env.BASE_URL.replace(/\/$/, "")}/models/ur5e-2f85.glb`,
+      onLost: fallBackTo2d
+    });
+    destroy3d = scene.destroy;
+    try {
+      await scene.ready;
+    } catch (error) {
+      console.warn("robot: staying on the 2D scene", error);
+      scene.destroy();
+      destroy3d = null;
+      return;
+    }
+    if (cancelled || destroy3d !== scene.destroy) return;
+    stop2d();
+    stop2d = () => {};
+    root.classList.add("is-3d");
+  };
+
+  const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 200));
+  idle(() => void upgrade().catch((error) => console.warn("robot: 3D scene unavailable", error)));
+
+  return () => {
+    cancelled = true;
+    stop2d();
+    destroy3d?.();
+    root.classList.remove("is-3d");
+  };
+}
+
 document.addEventListener("astro:page-load", () => {
   const scene = document.querySelector<HTMLElement>("[data-robot-scene]");
-  if (scene) teardown.push(mountRobotScene(scene));
+  if (scene) teardown.push(setupRobot(scene));
   setupJourney();
 });
 
