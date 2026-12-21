@@ -3,7 +3,7 @@ title: "Four Motorcycles, One Rider: From a Husqvarna Enduro to a Tiger Sport 66
 excerpt: "My father's blue and yellow Husqvarna enduro, a KTM 125 Duke at sixteen, a long pause for university in Pisa, five years on a Triumph Thruxton 900, and now a Tiger Sport 660. The bikes I have owned, what each one was like, and what each one taught me."
 date: 2026-12-21
 tags: ["motorcycles", "personal"]
-image: "/images/motorcycles/triumph-tiger-sport-660.webp"
+image: "/images/motorcycles/my-tiger-sport-660.webp"
 imageAlt: "A black Triumph Tiger Sport 660 parked under the trees, with a red Ducati Panigale behind it"
 imagePosition: "center 60%"
 draft: false
@@ -73,11 +73,11 @@ stopped looking at motorcycles parked on the street.
 
 <div class="diagram-grid">
 <figure>
-  <img src="/images/motorcycles/triumph-thruxton-900.webp" width="960" height="1280" alt="Me in a helmet and riding jacket, sitting on my white Triumph Thruxton 900 with its red frame" loading="lazy" decoding="async" />
+  <img src="/images/motorcycles/my-thruxton-900.webp" width="960" height="1280" alt="Me in a helmet and riding jacket, sitting on my white Triumph Thruxton 900 with its red frame" loading="lazy" decoding="async" />
   <figcaption>Me and my 2010 Thruxton 900: white pearl, red stripes and a red frame.</figcaption>
 </figure>
 <figure>
-  <img src="/images/motorcycles/triumph-thruxton-900-mountain.webp" width="960" height="1280" alt="The back of my white Thruxton with a white and red helmet on the seat, parked by a mountain road with the summit in the clouds" loading="lazy" decoding="async" />
+  <img src="/images/motorcycles/my-thruxton-900-mountain.webp" width="960" height="1280" alt="The back of my white Thruxton with a white and red helmet on the seat, parked by a mountain road with the summit in the clouds" loading="lazy" decoding="async" />
   <figcaption>A day out on the Thruxton: helmet on the seat, a mountain road, and the summit in the clouds.</figcaption>
 </figure>
 </div>
@@ -106,7 +106,7 @@ life.
 ## Triumph Tiger Sport 660: the bike I ride today
 
 <figure>
-  <img src="/images/motorcycles/triumph-tiger-sport-660.webp" width="1600" height="1205" alt="My black Triumph Tiger Sport 660 parked under the trees, with a red Ducati Panigale behind it" loading="lazy" decoding="async" />
+  <img src="/images/motorcycles/my-tiger-sport-660.webp" width="1600" height="1205" alt="My black Triumph Tiger Sport 660 parked under the trees, with a red Ducati Panigale behind it" loading="lazy" decoding="async" />
   <figcaption>My Tiger Sport 660 in Jet Black on a day out, with a beautiful Ducati Panigale parked behind it.</figcaption>
 </figure>
 
