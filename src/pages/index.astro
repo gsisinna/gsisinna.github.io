@@ -399,6 +399,36 @@ auto    grip open    boxes 3  stack 3</pre>
       visibility: hidden;
     }
 
+    /* While the 3D scene loads (src/scripts/home-page.ts): a quiet label, no 2D preview. */
+    .robot-scene.is-loading::after {
+      content: "loading ur5e…";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: var(--faint);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      pointer-events: none;
+      animation: robot-loading 1.6s ease-in-out infinite alternate;
+    }
+
+    .robot-scene.is-loading .robot-readout,
+    .robot-scene.is-loading .robot-hint {
+      visibility: hidden;
+    }
+
+    @keyframes robot-loading {
+      from { opacity: 0.35; }
+      to { opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .robot-scene.is-loading::after {
+        animation: none;
+      }
+    }
+
     .robot-toggle {
       position: absolute;
       top: 0.7rem;

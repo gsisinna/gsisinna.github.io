@@ -1,4 +1,4 @@
-// Home page journey: robot arm hero (2D canvas, upgraded to the three.js UR5e scene), chapter
+// Home page journey: robot arm hero (three.js UR5e scene, 2D canvas as fallback), chapter
 // rail, and the scroll-lit experience timeline.
 // Re-bound on every page load because the client-side router swaps pages without reloading.
 
@@ -74,25 +74,49 @@ function supportsWebGL() {
 }
 
 /**
- * The hero starts with the 2D canvas, which paints immediately. Once the page is idle, the
- * three.js scene with the UR5e model loads; it replaces the 2D one after its first frame,
- * and hands back to it if the WebGL context is ever lost.
+ * When WebGL2 is available, the hero goes straight to the three.js scene with the UR5e model:
+ * the figure shows a quiet loading state until its first frame, so the 2D preview never flashes
+ * in before it. The 2D canvas is only the fallback: no WebGL, save-data, a failed load, a load
+ * slower than FALLBACK_AFTER_MS (the 3D scene still takes over when it arrives), or a lost
+ * WebGL context.
  */
+const FALLBACK_AFTER_MS = 5000;
+
 function setupRobot(root: HTMLElement) {
-  let stop2d = mountRobotScene(root);
+  let stop2d: () => void = () => {};
   let destroy3d: (() => void) | null = null;
   let cancelled = false;
+  let slowTimer = 0;
+
+  const show2d = () => {
+    window.clearTimeout(slowTimer);
+    root.classList.remove("is-loading");
+    stop2d();
+    stop2d = mountRobotScene(root);
+  };
 
   const fallBackTo2d = () => {
     destroy3d?.();
     destroy3d = null;
     root.classList.remove("is-3d");
-    stop2d = mountRobotScene(root);
+    show2d();
   };
 
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (saveData || !supportsWebGL()) {
+    show2d();
+    return () => {
+      cancelled = true;
+      stop2d();
+    };
+  }
+
+  root.classList.add("is-loading");
+  slowTimer = window.setTimeout(() => {
+    if (!cancelled && !root.classList.contains("is-3d")) show2d();
+  }, FALLBACK_AFTER_MS);
+
   const upgrade = async () => {
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (cancelled || saveData || !supportsWebGL()) return;
     const { mountRobotScene3D } = await import("./robot/scene3d");
     if (cancelled) return;
     const scene = mountRobotScene3D(root, { onLost: fallBackTo2d });
@@ -100,25 +124,29 @@ function setupRobot(root: HTMLElement) {
     try {
       await scene.ready;
     } catch (error) {
-      console.warn("robot: staying on the 2D scene", error);
+      if (destroy3d === scene.destroy) destroy3d = null;
       scene.destroy();
-      destroy3d = null;
-      return;
+      throw error;
     }
     if (cancelled || destroy3d !== scene.destroy) return;
+    window.clearTimeout(slowTimer);
     stop2d();
     stop2d = () => {};
+    root.classList.remove("is-loading");
     root.classList.add("is-3d");
   };
 
-  const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 200));
-  idle(() => void upgrade().catch((error) => console.warn("robot: 3D scene unavailable", error)));
+  upgrade().catch((error) => {
+    console.warn("robot: staying on the 2D scene", error);
+    if (!cancelled) show2d();
+  });
 
   return () => {
     cancelled = true;
+    window.clearTimeout(slowTimer);
     stop2d();
     destroy3d?.();
-    root.classList.remove("is-3d");
+    root.classList.remove("is-3d", "is-loading");
   };
 }
 
