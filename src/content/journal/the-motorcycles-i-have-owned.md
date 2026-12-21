@@ -108,4 +108,34 @@ After the Thruxton, that comfort took some getting used to, in a good way.
 
 ## What's next
 
-No idea yet. For now the Tiger does everything I need.
+I live in Bologna, so it would feel wrong not to try a Ducati at some point, a Monster or a
+Multistrada. The other option is to stay with Triumph and go for the new Trident 800.
+
+<div class="diagram-grid">
+<figure>
+  <img src="/images/motorcycles/next-monster.webp" width="1200" height="1091" alt="A red Ducati Monster on display at a motorcycle show" loading="lazy" decoding="async" />
+  <figcaption>Ducati Monster. Photo: 802xr, <a href="https://commons.wikimedia.org/wiki/File:Ducati_Monster_900_2027.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+</figure>
+<figure>
+  <img src="/images/motorcycles/next-multistrada.webp" width="1200" height="1165" alt="A Ducati Multistrada V4 Rally with side cases on display at a motorcycle show" loading="lazy" decoding="async" />
+  <figcaption>Ducati Multistrada V4 Rally. Photo: 2022mmbcu, <a href="https://commons.wikimedia.org/wiki/File:Ducati_Multistrada_V4_Rally_2023.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</figcaption>
+</figure>
+<figure>
+  <img src="/images/motorcycles/next-trident.webp" width="1200" height="913" alt="A grey and black Triumph Trident 800 on display at a motorcycle show" loading="lazy" decoding="async" />
+  <figcaption>Triumph Trident 800. Photo: MotorideSA, <a href="https://commons.wikimedia.org/wiki/File:Triumph_Trident_800.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+</figure>
+</div>
+
+And then there's the dream: riding to the North Cape on an Africa Twin. No rush on that one. The
+Honda XL750 Transalp is on the list too.
+
+<div class="diagram-grid">
+<figure>
+  <img src="/images/motorcycles/next-africa.webp" width="1200" height="900" alt="A Honda Africa Twin parked on a mountain road above Lake Tahoe" loading="lazy" decoding="async" />
+  <figcaption>Honda Africa Twin, the North Cape dream. Photo: Safili, <a href="https://commons.wikimedia.org/wiki/File:Honda_Africa_Twin_by_Lake_Tahoe.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+</figure>
+<figure>
+  <img src="/images/motorcycles/next-transalp.webp" width="1200" height="900" alt="A white, red and blue Honda XL750 Transalp, side view" loading="lazy" decoding="async" />
+  <figcaption>Honda XL750 Transalp. Photo: Chanokchon, <a href="https://commons.wikimedia.org/wiki/File:2023_Honda_XL750_Transalp.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+</figure>
+</div>
