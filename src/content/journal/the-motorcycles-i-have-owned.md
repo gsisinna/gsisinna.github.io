@@ -22,11 +22,6 @@ different machines, but looking back they form a surprisingly coherent line.
 
 ## Husqvarna H8: learning where it was safe to fall
 
-<figure>
-  <img src="/images/motorcycles/husqvarna-h8.webp" width="1600" height="1200" alt="A blue and yellow Husqvarna enduro motorcycle, seen from the right" loading="lazy" decoding="async" />
-  <figcaption>A later Husqvarna enduro in the same blue and yellow colours as my father's bike. Photo: Cjp24, <a href="https://commons.wikimedia.org/wiki/File:Husqvarna,_right_view.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
-</figure>
-
 My first motorcycle was not really mine. It was my father's Husqvarna, a blue and yellow enduro, and
 it is the bike I learned on. Not on the road, but in the countryside, on dirt tracks and among the
 rocks.
@@ -47,11 +42,6 @@ Much of what still keeps me safe on the road today, like looking where I want to
 the bars and not panicking when the bike does something unexpected, started there.
 
 ## KTM 125 Duke: sixteen and free
-
-<figure>
-  <img src="/images/motorcycles/ktm-125-duke.webp" width="1600" height="1178" alt="A first-generation KTM 125 Duke with an orange trellis frame" loading="lazy" decoding="async" />
-  <figcaption>A first-generation KTM 125 Duke, the same model I had at sixteen. Photo: Priwo, <a href="https://commons.wikimedia.org/wiki/File:KTM-Duke-125-01.jpg">Wikimedia Commons</a>, public domain.</figcaption>
-</figure>
 
 At sixteen I got my first bike of my own: a **KTM 125 Duke**, the original first-generation model,
 with the orange trellis frame and the sharp, angular look that made it stand out among the
