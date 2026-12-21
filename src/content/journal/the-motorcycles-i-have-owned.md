@@ -1,11 +1,11 @@
 ---
 title: "Four Motorcycles, One Rider: From a Husqvarna Enduro to a Tiger Sport 660"
-excerpt: "My father's blue and yellow Husqvarna enduro, a KTM 125 Duke at sixteen, a long pause for university in Pisa, fifteen years on a Triumph Thruxton 900, and now a Tiger Sport 660. The bikes I have owned, what each one was like, and what each one taught me."
+excerpt: "My father's blue and yellow Husqvarna enduro, a KTM 125 Duke at sixteen, a long pause for university in Pisa, five years on a Triumph Thruxton 900, and now a Tiger Sport 660. The bikes I have owned, what each one was like, and what each one taught me."
 date: 2026-12-21
 tags: ["motorcycles", "personal"]
-image: "/images/motorcycles/triumph-thruxton-900.webp"
-imageAlt: "A white Triumph Thruxton 900 café racer with red racing stripes"
-imagePosition: "center"
+image: "/images/motorcycles/triumph-tiger-sport-660.webp"
+imageAlt: "A black Triumph Tiger Sport 660 parked under the trees, with a red Ducati Panigale behind it"
+imagePosition: "center 60%"
 draft: false
 ---
 
@@ -79,15 +79,21 @@ cross on foot or by bicycle, and exams that took all the time there was.
 I do not regret it. Those years built the career that later paid for the next bikes. But I never
 stopped looking at motorcycles parked on the street.
 
-## Triumph Thruxton 900: the first salary, and fifteen years together
+## Triumph Thruxton 900: the first salary, and five years together
 
+<div class="diagram-grid">
 <figure>
-  <img src="/images/motorcycles/triumph-thruxton-900.webp" width="1600" height="956" alt="A white Triumph Thruxton 900 café racer with red racing stripes" loading="lazy" decoding="async" />
-  <figcaption>A Triumph Thruxton 900 in white, here with a racing livery; mine was a 2010 in plain white pearl. Photo: A1AA1A, <a href="https://commons.wikimedia.org/wiki/File:Triumph_Thruxton_900.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</figcaption>
+  <img src="/images/motorcycles/triumph-thruxton-900.webp" width="960" height="1280" alt="Me in a helmet and riding jacket, sitting on my white Triumph Thruxton 900 with its red frame" loading="lazy" decoding="async" />
+  <figcaption>Me and my 2010 Thruxton 900: white pearl, red stripes and a red frame.</figcaption>
 </figure>
+<figure>
+  <img src="/images/motorcycles/triumph-thruxton-900-mountain.webp" width="960" height="1280" alt="The back of my white Thruxton with a white and red helmet on the seat, parked by a mountain road with the summit in the clouds" loading="lazy" decoding="async" />
+  <figcaption>A day out on the Thruxton: helmet on the seat, a mountain road, and the summit in the clouds.</figcaption>
+</figure>
+</div>
 
 As soon as I started working, I bought the bike I had wanted for years: a **2010 Triumph Thruxton
-900** in white pearl. The Thruxton is the café racer version of the modern Bonneville: clip-on bars,
+900** in white pearl, with red stripes and a red frame. The Thruxton is the café racer version of the modern Bonneville: clip-on bars,
 rear-set footpegs, a humped seat cowl and a small fly screen, around an air-cooled parallel twin.
 
 It is not a fast motorcycle by modern standards, and it was never meant to be. What it gives you is
@@ -95,7 +101,7 @@ character: the sound of the twin, the riding position that puts you over the fro
 feeling of riding something with a story behind it. It asks you to plan your braking, to be smooth,
 and to enjoy a good road instead of a fast one.
 
-I kept it until 2025. That is a long time for one motorcycle, and it went with me through a lot of
+I rode it from about 25 to 30, until 2025: five years in which it went with me through a lot of
 life.
 
 | Triumph Thruxton 900 (2010) | |
@@ -110,18 +116,18 @@ life.
 ## Triumph Tiger Sport 660: the bike I ride today
 
 <figure>
-  <img src="/images/motorcycles/triumph-tiger-sport-660.webp" width="1600" height="846" alt="A red and black Triumph Tiger Sport 660 sport touring motorcycle, side view" loading="lazy" decoding="async" />
-  <figcaption>A Triumph Tiger Sport 660 in red; mine is a model year 2024 in Black Jet. Photo: Lamb Chop Rides, <a href="https://commons.wikimedia.org/wiki/File:Tiger_sport_660_'22.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</figcaption>
+  <img src="/images/motorcycles/triumph-tiger-sport-660.webp" width="1600" height="1205" alt="My black Triumph Tiger Sport 660 parked under the trees, with a red Ducati Panigale behind it" loading="lazy" decoding="async" />
+  <figcaption>My Tiger Sport 660 in Jet Black on a day out, with a beautiful Ducati Panigale parked behind it.</figcaption>
 </figure>
 
-In 2025 I moved to a **Triumph Tiger Sport 660**, model year 2024, in Black Jet. Staying with
+In 2025 I moved to a **Triumph Tiger Sport 660**, model year 2024, in Jet Black with black and grey bodywork. Staying with
 Triumph felt natural, but the bike is the opposite of the Thruxton in almost every way: a modern
 sport tourer with an upright riding position, wind protection, a liquid-cooled three-cylinder engine
 and electronics that the Thruxton never had.
 
 The triple is the heart of it. It pulls cleanly from low revs, it loves to rev, and it sounds very
 different from a twin. With riding modes, switchable traction control and ABS, it is a bike I can
-take on a long trip, on a wet day or on a twisty road without changing anything. After fifteen
+take on a long trip, on a wet day or on a twisty road without changing anything. After five
 years of café racer, the comfort was almost a surprise.
 
 | Triumph Tiger Sport 660 (MY2024) | |
@@ -143,7 +149,7 @@ Put side by side, the four bikes trace how I ride and what I want from a motorcy
 | As a boy | Husqvarna H8 enduro | Control, balance, and how not to get hurt |
 | From 16 | KTM 125 Duke | Smoothness and momentum |
 | University | none | That the road would still be there |
-| Until 2025 | Triumph Thruxton 900 | Character and patience |
+| About 25 to 30 | Triumph Thruxton 900 | Character and patience |
 | From 2025 | Triumph Tiger Sport 660 | Range, comfort and confidence |
 
 ## Final thought
